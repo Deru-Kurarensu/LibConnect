@@ -16,4 +16,10 @@ run: libconnect
 	./libconnect
 
 clean:
-	rm -f libconnect test_runner *.o
+	rm -f libconnect libconnect_web test_runner *.o
+
+libconnect_web: src/web_main.cpp $(CORE)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDLIBS) -pthread
+
+web: libconnect_web
+	./libconnect_web

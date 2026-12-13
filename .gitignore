@@ -1,5 +1,6 @@
 libconnect
 libconnect.exe
+libconnect_web
 test_runner
 *.o
 *.db

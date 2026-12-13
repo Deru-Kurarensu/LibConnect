@@ -26,6 +26,7 @@ class Library {
 public:
     explicit Library(const std::string& dbPath);
 
+    void seedIfNew();  // sample books for a brand new database
     Result addBook(Book book);
     Result removeBook(const std::string& code);
     Result reserve(const std::string& code, const std::string& studentId,

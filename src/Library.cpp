@@ -142,6 +142,19 @@ int Library::countForStudent(const std::string& studentId) {
     return count;
 }
 
+void Library::seedIfNew() {
+    if (bookCount() > 0 || !history(1).empty()) return;
+    // Sample data. Added in mixed order so the tree stays fairly balanced.
+    addBook({"CPE-201", "Data Structures and Algorithms in C++", "Goodrich", 2});
+    addBook({"CPE-101", "Introduction to Computing", "Sample Author", 3});
+    addBook({"ECE-110", "Fundamentals of Electric Circuits", "Alexander", 2});
+    addBook({"CPE-150", "The C++ Programming Language", "Stroustrup", 1});
+    addBook({"CPE-310", "Database System Concepts", "Silberschatz", 2});
+    addBook({"MAT-101", "Calculus: Early Transcendentals", "Stewart", 4});
+    addBook({"CPE-420", "Embedded Systems Design", "Sample Author", 1});
+    clearUndo();  // sample books are not the user's own actions
+}
+
 Result Library::addBook(Book book) {
     book.code = normalizeCode(book.code);
     book.title = trim(book.title);

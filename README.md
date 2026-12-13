@@ -37,6 +37,20 @@ Then open the project folder in VS Code and press **Ctrl+Shift+B**, or run:
 
 Install a C++ compiler and the SQLite development package, then run `make run`.
 
+## Web version
+
+The same C++ classes behind a web page (`src/web_main.cpp`, `web/index.html`).
+It runs on Linux, including Codespaces and Render; it does not build on Windows.
+
+```
+make web        # http://localhost:8080
+```
+
+Without `APP_PASSWORD` it accepts connections only from the same computer. To
+open it to others, set `APP_PASSWORD`; sign in with the user name `admin`.
+On Render it is built from the `Dockerfile`. On a free service the database is
+erased when the service restarts, redeploys or goes to sleep.
+
 ## Tests
 
 ```

@@ -1,0 +1,11 @@
+'use strict';
+const root=document.documentElement, theme=document.querySelector('#theme');
+try { const saved=localStorage.getItem('libconnect-theme'); if(saved==='dark') root.dataset.theme='dark'; } catch(e) {}
+function themeLabel(){theme.setAttribute('aria-label',root.dataset.theme==='dark'?'Switch to light theme':'Switch to dark theme');}
+if(theme){themeLabel();theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('libconnect-theme',root.dataset.theme)}catch(e){}themeLabel()});}
+const search=document.querySelector('#search'), category=document.querySelector('#category');
+if(search&&category){const cards=[...document.querySelectorAll('.resource')], count=document.querySelector('#result-count'), empty=document.querySelector('#empty');function filter(){const q=search.value.trim().toLowerCase();let visible=0;for(const card of cards){const match=card.dataset.search.includes(q)&&(category.value==='all'||card.dataset.service===category.value);card.hidden=!match;if(match)visible++;}count.textContent=`${visible} ${visible===1?'service':'services'}`;empty.hidden=visible!==0;} search.addEventListener('input',filter);category.addEventListener('change',filter);document.querySelector('#clear').addEventListener('click',()=>{search.value='';category.value='all';filter();search.focus()});}
+const passwordToggle=document.querySelector('#password-toggle');
+if(passwordToggle){passwordToggle.addEventListener('click',()=>{const input=document.querySelector('#password'), visible=input.type==='password';input.type=visible?'text':'password';passwordToggle.textContent=visible?'Hide':'Show';passwordToggle.setAttribute('aria-pressed',String(visible));});}
+const studentSearch=document.querySelector('#student-search');
+if(studentSearch){const rows=[...document.querySelectorAll('[data-student]')], count=document.querySelector('#student-count'), empty=document.querySelector('#student-empty');studentSearch.addEventListener('input',()=>{const q=studentSearch.value.trim().toLowerCase();let n=0;for(const row of rows){row.hidden=!row.dataset.student.includes(q);if(!row.hidden)n++;}count.textContent=`Showing ${n} of ${rows.length} loaded student records (up to 100).`;empty.hidden=n!==0;});}

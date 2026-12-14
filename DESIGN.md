@@ -1,0 +1,8 @@
+# Design direction
+A campus resource directory with a deep petrol-blue landing region, pale mint device illustrations and a restrained, high-contrast service list. The dashboard is task-first: clear connection status, searchable service categories, and honest empty states. Responsive layout, readable 17px body text, keyboard focus, reduced-motion support and a persistent theme toggle. The original vector book mark is provisional, not the official college logo. No actual service metrics are shown before database integration.
+
+## Phase 2 account surfaces
+The established petrol-blue and mint theme carries through to the sign-in form and role workspaces. One clear email/password form, no role picker, explicit library ID validation requirement, and disabled controls when cloud configuration is absent. Admin has a searchable validation panel with labeled status and actions; students see only their own linked ID, assistants see an operational foundation. Error feedback is inline or on a dedicated error page; all account routes enforce server-side authorization. No unverified library logo or inventory values are added.
+
+## Operations surfaces
+Retain the existing institutional palette, typography, accessible semantic HTML, responsive layouts and theme controls. Protected dashboards prioritize availability, queue position, action status and actual session history. Resource controls appear only for Admin; staff controls appear only to authorized personnel. Forms use native controls, visible labels and server-side errors; no dummy inventory or fake completed transactions. DSA inspection is a separate staff page with actual node links and a synthetic, explicitly labeled benchmark.

@@ -1,0 +1,48 @@
+test_credential_validation (test_auth.AuthTests.test_credential_validation) ... ok
+test_disabled_and_missing_and_unknown_role (test_auth.AuthTests.test_disabled_and_missing_and_unknown_role) ... ok
+test_gateway_status_mapping (test_auth.AuthTests.test_gateway_status_mapping) ... ok
+test_profile_identity_is_checked (test_auth.AuthTests.test_profile_identity_is_checked) ... ok
+test_public_key_only_and_https (test_auth.AuthTests.test_public_key_only_and_https) ... ok
+test_role_separation (test_auth.AuthTests.test_role_separation) ... ok
+test_staff_exempt_from_student_id_check (test_auth.AuthTests.test_staff_exempt_from_student_id_check) ... ok
+test_student_requires_nonblank_library_id (test_auth.AuthTests.test_student_requires_nonblank_library_id) ... ok
+test_unvalidated_student_denied (test_auth.AuthTests.test_unvalidated_student_denied) ... ok
+test_verified_student (test_auth.AuthTests.test_verified_student) ... ok
+test_benchmark (test_library.DSATests.test_benchmark) ... ok
+test_bst (test_library.DSATests.test_bst) ... ok
+test_queue_stack_list (test_library.DSATests.test_queue_stack_list) ... ok
+test_access (test_library.LibraryTests.test_access) ... ok
+test_duplicate_and_undo (test_library.LibraryTests.test_duplicate_and_undo) ... ok
+test_fifo_and_return (test_library.LibraryTests.test_fifo_and_return) ... ok
+test_lab_slots (test_library.LibraryTests.test_lab_slots) ... ok
+test_lifo_two_edits_and_stale_undo (test_library.LibraryTests.test_lifo_two_edits_and_stale_undo) ... ok
+test_maintenance_and_dependencies (test_library.LibraryTests.test_maintenance_and_dependencies) ... ok
+test_no_show_and_bad_slot (test_library.LibraryTests.test_no_show_and_bad_slot) ... ok
+test_retirement_preserves_history_and_id (test_library.LibraryTests.test_retirement_preserves_history_and_id) ... ok
+test_admin_resource_crud (test_operations_routes.OperationsRouteTests.test_admin_resource_crud) ... skipped 'Flask dependency unavailable'
+test_csrf_and_missing_configuration (test_operations_routes.OperationsRouteTests.test_csrf_and_missing_configuration) ... skipped 'Flask dependency unavailable'
+test_student_access_and_forbidden_action (test_operations_routes.OperationsRouteTests.test_student_access_and_forbidden_action) ... skipped 'Flask dependency unavailable'
+test_admin_only_validation (test_routes.RouteTests.test_admin_only_validation) ... skipped 'Flask dependency unavailable'
+test_invalid_credentials (test_routes.RouteTests.test_invalid_credentials) ... skipped 'Flask dependency unavailable'
+test_invalid_csrf (test_routes.RouteTests.test_invalid_csrf) ... skipped 'Flask dependency unavailable'
+test_logout (test_routes.RouteTests.test_logout) ... skipped 'Flask dependency unavailable'
+test_pending_student_denied (test_routes.RouteTests.test_pending_student_denied) ... skipped 'Flask dependency unavailable'
+test_private_cache_headers (test_routes.RouteTests.test_private_cache_headers) ... skipped 'Flask dependency unavailable'
+test_public_pages (test_routes.RouteTests.test_public_pages) ... skipped 'Flask dependency unavailable'
+test_staff_routes_and_student_denied (test_routes.RouteTests.test_staff_routes_and_student_denied) ... skipped 'Flask dependency unavailable'
+test_unavailable_and_rate_limit (test_routes.RouteTests.test_unavailable_and_rate_limit) ... skipped 'Flask dependency unavailable'
+test_verified_student_and_revocation (test_routes.RouteTests.test_verified_student_and_revocation) ... skipped 'Flask dependency unavailable'
+test_internal_links (test_site.SiteTests.test_internal_links) ... ok
+test_no_fake_availability (test_site.SiteTests.test_no_fake_availability) ... ok
+test_pages (test_site.SiteTests.test_pages) ... ok
+test_services (test_site.SiteTests.test_services) ... ok
+test_restart_and_concurrency (test_storage.StorageTests.test_restart_and_concurrency) ... ok
+test_revoked_student_and_rollback (test_storage.StorageTests.test_revoked_student_and_rollback) ... ok
+test_transaction_rollback (test_storage.StorageTests.test_transaction_rollback) ... ok
+test_admin_and_student_render (test_templates.TemplateTests.test_admin_and_student_render) ... ok
+test_assistant_and_dsa (test_templates.TemplateTests.test_assistant_and_dsa) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.121s
+
+OK (skipped=13)

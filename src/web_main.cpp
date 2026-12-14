@@ -15,6 +15,7 @@
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -22,7 +23,9 @@
 #include <vector>
 
 #include "library/Benchmark.hpp"
+#include "library/Database.hpp"
 #include "library/Library.hpp"
+#include "library/PostgresStore.hpp"
 
 using library::BookInfo;
 using library::Library;
@@ -254,7 +257,13 @@ std::string env(const char* name, const std::string& fallback) {
 int main() {
     std::signal(SIGPIPE, SIG_IGN);  // a closed browser tab must not stop the server
     try {
-        Library lib(env("DB_PATH", "libconnect.db"));
+        // Supabase when DATABASE_URL is set, otherwise a local SQLite file.
+        std::string url = env("DATABASE_URL", "");
+        std::unique_ptr<library::Store> store;
+        if (url.empty()) store = std::make_unique<library::Database>(env("DB_PATH", "libconnect.db"));
+        else store = std::make_unique<library::PostgresStore>(url);
+        std::cout << "Storage: " << (url.empty() ? "SQLite" : "Supabase") << std::endl;
+        Library lib(std::move(store));
         lib.seedIfNew();
 
         std::ifstream file("web/index.html");

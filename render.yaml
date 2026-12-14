@@ -1,0 +1,16 @@
+# Render Blueprint: describes the hosted web version.
+services:
+  - type: web
+    name: libconnect
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: feature/web-version
+    healthCheckPath: /health
+    envVars:
+      - key: APP_PASSWORD
+        sync: false # set in the Render dashboard
+      - key: DATABASE_URL
+        sync: false # Supabase session pooler connection string
+      - key: TZ
+        value: PHT-8

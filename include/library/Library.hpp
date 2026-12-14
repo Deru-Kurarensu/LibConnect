@@ -7,8 +7,8 @@
 #include "dsa/LinkedList.hpp"
 #include "dsa/Queue.hpp"
 #include "dsa/Stack.hpp"
-#include "library/Database.hpp"
 #include "library/Models.hpp"
+#include "library/Store.hpp"
 
 namespace library {
 
@@ -21,10 +21,11 @@ struct BookInfo {
 };
 
 // The library rules. Keeps the data in our own structures and saves every
-// change to SQLite.
+// change to the store.
 class Library {
 public:
-    explicit Library(const std::string& dbPath);
+    explicit Library(const std::string& dbPath);  // SQLite file
+    explicit Library(std::unique_ptr<Store> store);
 
     void seedIfNew();  // sample books for a brand new database
     Result addBook(Book book);
@@ -41,7 +42,7 @@ public:
     std::vector<BookInfo> searchTitle(const std::string& keyword);
     std::vector<Reservation> waitlist(const std::string& code);
     std::vector<Reservation> activeReservations();
-    std::vector<std::string> history(int limit) { return db_.loadLog(limit); }
+    std::vector<std::string> history(int limit) { return store_->loadLog(limit); }
 
     std::string nextUndo() const;  // empty if there is nothing to undo
     void clearUndo() {
@@ -61,12 +62,13 @@ private:
         BookState before;
     };
 
-    Database db_;
+    std::unique_ptr<Store> store_;
     dsa::BST<std::string, std::unique_ptr<CatalogEntry>> catalog_;
     dsa::LinkedList<Reservation> active_;
     dsa::Stack<UndoAction> undoStack_;
     int nextId_ = 1;
 
+    void load();
     CatalogEntry* entry(const std::string& code);
     BookState capture(const std::string& code);
     void apply(const BookState& state);

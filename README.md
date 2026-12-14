@@ -1,4 +1,10 @@
 # LibConnect — Consolidated development release
+
+> **Current setup (14 Dec 2026).** Deployed at https://mpc-libconnect.onrender.com from branch
+> `feature/libconnect-portal`, with its own Supabase project `LibConnect` (both migrations
+> applied). The database login password is stored only in Render. `db_check.py` writes
+> "Database check: OK" or "FAILED" to the Render log at startup. All 43 tests pass with
+> Flask installed. Live sign-in and the checks in `supabase/VERIFY.md` still need to be done.
 A proposed Marikina Polytechnic College Library portal, built with Python Flask, HTML, CSS, minimal JavaScript and Supabase. The landing page and public directory remain available without authentication. Private workspaces are restricted to Admin, Library Assistant and Student. Students must have an active profile with a linked, validated library ID. There are no seeded institutional records or default passwords. Library policies and provisional branding require confirmation.
 
 ## What works in this release

@@ -16,4 +16,12 @@ run: libconnect
 	./libconnect
 
 clean:
-	rm -f libconnect test_runner *.o
+	rm -f libconnect libconnect_web test_runner *.o
+
+# Needs the PostgreSQL client headers (libpq-dev) as well as SQLite.
+PG_INCLUDE ?= $(shell pg_config --includedir 2>/dev/null)
+libconnect_web: src/web_main.cpp src/PostgresStore.cpp $(CORE)
+	$(CXX) $(CXXFLAGS) -I$(PG_INCLUDE) $^ -o $@ $(LDLIBS) -lpq -pthread
+
+web: libconnect_web
+	./libconnect_web

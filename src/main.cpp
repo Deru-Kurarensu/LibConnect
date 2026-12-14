@@ -60,19 +60,6 @@ void printReservations(const std::vector<Reservation>& list, const std::string& 
                   << '\n';
 }
 
-void seed(Library& lib) {
-    if (lib.bookCount() > 0 || !lib.history(1).empty()) return;
-    // Sample data. Added in mixed order so the tree stays fairly balanced.
-    lib.addBook({"CPE-201", "Data Structures and Algorithms in C++", "Goodrich", 2});
-    lib.addBook({"CPE-101", "Introduction to Computing", "Sample Author", 3});
-    lib.addBook({"ECE-110", "Fundamentals of Electric Circuits", "Alexander", 2});
-    lib.addBook({"CPE-150", "The C++ Programming Language", "Stroustrup", 1});
-    lib.addBook({"CPE-310", "Database System Concepts", "Silberschatz", 2});
-    lib.addBook({"MAT-101", "Calculus: Early Transcendentals", "Stewart", 4});
-    lib.addBook({"CPE-420", "Embedded Systems Design", "Sample Author", 1});
-    lib.clearUndo();  // sample books are not the user's own actions
-}
-
 void addBook(Library& lib) {
     library::Book book;
     book.code = ask("Book code (e.g. CPE-500)");
@@ -158,7 +145,7 @@ bool handle(Library& lib, const std::string& choice) {
 int main(int argc, char* argv[]) {
     try {
         Library lib(argc > 1 ? argv[1] : "libconnect.db");
-        seed(lib);
+        lib.seedIfNew();
         while (true) {
             menu(lib);
             if (!handle(lib, ask("Choice"))) break;

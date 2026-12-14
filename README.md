@@ -37,6 +37,30 @@ Then open the project folder in VS Code and press **Ctrl+Shift+B**, or run:
 
 Install a C++ compiler and the SQLite development package, then run `make run`.
 
+## Web version (Render + Supabase)
+
+The same C++ classes behind a web page (`src/web_main.cpp`, `web/index.html`).
+It runs on Linux, including Codespaces and Render; it does not build on Windows.
+
+Building it also needs the PostgreSQL client library (`libpq-dev`).
+
+```
+make web        # http://localhost:8080
+```
+
+Without `APP_PASSWORD` it accepts connections only from the same computer. To
+open it to others, set `APP_PASSWORD`; sign in with the user name `admin`.
+**Storage.** With `DATABASE_URL` set, the web version keeps its data in Supabase
+(tables in `supabase/migrations`, schema `libconnect`). Without it, it uses a
+local SQLite file. The console app always uses SQLite.
+
+**Hosting.** Render builds it from the `Dockerfile`; `render.yaml` describes the
+service. Set `DATABASE_URL` to the Supabase **session pooler** string for the
+`libconnect_app` role, ending in `?sslmode=require`. Keep it out of Git.
+
+The server loads the data when it starts. If you edit rows in the Supabase
+dashboard, restart the service to see them.
+
 ## Tests
 
 ```

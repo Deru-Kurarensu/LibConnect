@@ -4,6 +4,8 @@
 #include <cctype>
 #include <utility>
 
+#include "library/Database.hpp"
+
 namespace library {
 namespace {
 
@@ -25,13 +27,20 @@ Result fail(std::string message) { return {false, std::move(message)}; }
 
 std::string normalizeCode(std::string code) { return upper(trim(code)); }
 
-Library::Library(const std::string& dbPath) : db_(dbPath) {
+Library::Library(const std::string& dbPath)
+    : store_(std::make_unique<Database>(dbPath)) {
+    load();
+}
+
+Library::Library(std::unique_ptr<Store> store) : store_(std::move(store)) { load(); }
+
+void Library::load() {
     // Rows arrive sorted. Inserting them in that order would turn the BST into
     // a straight line, so we insert the middle one first, then each half.
-    std::vector<Book> books = db_.loadBooks();
+    std::vector<Book> books = store_->loadBooks();
     buildBalanced(books, 0, static_cast<int>(books.size()) - 1);
 
-    for (const Reservation& r : db_.loadReservations()) {
+    for (const Reservation& r : store_->loadReservations()) {
         CatalogEntry* e = entry(r.bookCode);
         if (!e) continue;
         if (r.status == Status::Waiting) {
@@ -103,7 +112,7 @@ void Library::apply(const BookState& state) {
 // rolled back so it never disagrees with the database.
 Result Library::commit(BookState before, const std::string& message) {
     try {
-        db_.save(capture(before.code), message);
+        store_->save(capture(before.code), message);
     } catch (const std::exception& ex) {
         apply(before);
         return fail(std::string("Not saved: ") + ex.what());
@@ -140,6 +149,19 @@ int Library::countForStudent(const std::string& studentId) {
         });
     });
     return count;
+}
+
+void Library::seedIfNew() {
+    if (bookCount() > 0 || !history(1).empty()) return;
+    // Sample data. Added in mixed order so the tree stays fairly balanced.
+    addBook({"CPE-201", "Data Structures and Algorithms in C++", "Goodrich", 2});
+    addBook({"CPE-101", "Introduction to Computing", "Sample Author", 3});
+    addBook({"ECE-110", "Fundamentals of Electric Circuits", "Alexander", 2});
+    addBook({"CPE-150", "The C++ Programming Language", "Stroustrup", 1});
+    addBook({"CPE-310", "Database System Concepts", "Silberschatz", 2});
+    addBook({"MAT-101", "Calculus: Early Transcendentals", "Stewart", 4});
+    addBook({"CPE-420", "Embedded Systems Design", "Sample Author", 1});
+    clearUndo();  // sample books are not the user's own actions
 }
 
 Result Library::addBook(Book book) {
@@ -264,7 +286,7 @@ Result Library::undo() {
     const UndoAction& action = undoStack_.peek();
     std::string message = "Undid: " + action.description;
     try {
-        db_.save(action.before, message);
+        store_->save(action.before, message);
     } catch (const std::exception& ex) {
         return fail(std::string("Not saved: ") + ex.what());
     }

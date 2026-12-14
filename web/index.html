@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibConnect</title>
+<style>
+  :root { --ink:#17233a; --navy:#1f3864; --line:#d7deea; --bg:#f4f6fa; --card:#fff; --muted:#5d6b82; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:0; opacity:.8; font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; min-width:0; }
+  h2 { margin:0 0 10px; font-size:16px; }
+  h2 small { font-weight:400; color:var(--muted); margin-left:6px; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { font-size:12px; color:var(--muted); }
+  td.wrap { white-space:normal; min-width:180px; }
+  form { display:flex; flex-wrap:wrap; gap:8px; }
+  input { flex:1 1 140px; min-width:0; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  button { padding:8px 14px; border:1px solid var(--navy); border-radius:6px; background:var(--navy); color:#fff; font:inherit; cursor:pointer; }
+  button.plain { background:#fff; color:var(--navy); }
+  button:disabled { opacity:.45; cursor:default; }
+  #message { position:sticky; top:0; z-index:1; padding:10px 14px; border-radius:6px; display:none; }
+  #message.ok { display:block; background:#e3f4e8; border:1px solid #9ccfab; }
+  #message.bad { display:block; background:#fdecea; border:1px solid #eaa8a2; }
+  pre { overflow-x:auto; font-size:12px; margin:10px 0 0; }
+  ul { margin:0; padding-left:18px; font-size:13px; }
+  .note { color:var(--muted); font-size:13px; margin:8px 0 0; }
+  .two { display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); }
+</style>
+</head>
+<body>
+<header>
+  <h1>LibConnect</h1>
+  <p>Library Book Reservation System</p>
+</header>
+<main>
+  <div id="message" role="status"></div>
+
+  <section>
+    <h2>Reservation desk</h2>
+    <form id="desk">
+      <input name="code" placeholder="Book code (e.g. CPE-150)" required>
+      <input name="studentId" placeholder="Student ID" required>
+      <input name="name" placeholder="Student name (for Reserve)">
+      <button data-action="reserve">Reserve</button>
+      <button data-action="checkout" class="plain">Pick up</button>
+      <button data-action="return" class="plain">Return</button>
+      <button data-action="cancel" class="plain">Cancel</button>
+    </form>
+    <p><button id="undo" class="plain" disabled>Undo last action</button></p>
+    <p class="note" id="undoNote"></p>
+  </section>
+
+  <section>
+    <h2>Book directory <small>Binary search tree, in-order traversal</small></h2>
+    <form id="find">
+      <input name="code" placeholder="Find by book code">
+      <button class="plain">Find</button>
+      <input name="q" placeholder="Search a word in the title">
+      <button class="plain" value="title">Search title</button>
+      <button type="button" id="showAll" class="plain">Show all</button>
+    </form>
+    <p class="note" id="findNote"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Code</th><th>Title</th><th>Author</th><th>Available</th><th>Waiting</th><th></th></tr></thead>
+      <tbody id="books"></tbody>
+    </table></div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2>Ready or borrowed <small>Linked list</small></h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Book</th><th>Student ID</th><th>Name</th><th>Status</th></tr></thead>
+        <tbody id="active"></tbody>
+      </table></div>
+    </section>
+    <section>
+      <h2>Waitlists <small>Queue, first come first served</small></h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Book</th><th>#</th><th>Student ID</th><th>Name</th></tr></thead>
+        <tbody id="waiting"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Add a book</h2>
+    <form id="add">
+      <input name="code" placeholder="Book code" required>
+      <input name="title" placeholder="Title" required>
+      <input name="author" placeholder="Author" required>
+      <input name="copies" type="number" min="1" max="1000" value="1" required>
+      <button>Add book</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Big-O speed test <small>BST against linked list</small></h2>
+    <button id="bench" class="plain">Run test</button>
+    <pre id="benchOut"></pre>
+  </section>
+
+  <section>
+    <h2>Activity history</h2>
+    <ul id="history"></ul>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let state = null;
+
+// Text is always set with textContent, so names and titles cannot inject HTML.
+function rows(body, data, columns, empty) {
+  body.replaceChildren();
+  if (!data.length) data = [null];
+  for (const item of data) {
+    const tr = body.insertRow();
+    if (!item) {
+      const td = tr.insertCell(); td.colSpan = 6; td.textContent = empty; td.className = "note";
+      continue;
+    }
+    columns(item).forEach((value, i) => {
+      const td = tr.insertCell();
+      if (value instanceof Node) td.append(value); else td.textContent = value;
+      if (body.id === "books" && i === 1) td.className = "wrap";
+    });
+  }
+}
+
+function button(label, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "plain"; b.textContent = label; b.onclick = onClick;
+  return b;
+}
+
+function showBooks(books) {
+  rows($("books"), books, b => {
+    const actions = document.createElement("span");
+    actions.append(
+      button("Select", () => { $("desk").code.value = b.code; $("desk").scrollIntoView(); }), " ",
+      button("Remove", () => { if (confirm("Remove " + b.code + "?")) act("remove", { code: b.code }); }));
+    return [b.code, b.title, b.author, b.available + " / " + b.copies, b.waiting, actions];
+  }, "No books found.");
+}
+
+function say(ok, text) {
+  $("message").className = ok ? "ok" : "bad";
+  $("message").textContent = text;
+}
+
+async function get(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Server replied " + response.status);
+  return response;
+}
+
+async function refresh() {
+  state = await (await get("/api/state")).json();
+  showBooks(state.books);
+  rows($("active"), state.active, r => [r.code, r.studentId, r.name, r.status], "No active reservations.");
+  const position = {};
+  rows($("waiting"), state.waiting, r => {
+    position[r.code] = (position[r.code] || 0) + 1;
+    return [r.code, position[r.code], r.studentId, r.name];
+  }, "Nobody is waiting.");
+  $("history").replaceChildren(...state.history.map(line => {
+    const li = document.createElement("li"); li.textContent = line; return li;
+  }));
+  $("undo").disabled = !state.undo;
+  $("undoNote").textContent = state.undo ? "Undo would reverse: " + state.undo : "";
+}
+
+async function act(action, data) {
+  try {
+    const response = await fetch("/api/" + action, {
+      method: "POST", headers: { "X-LibConnect": "1" }, body: new URLSearchParams(data) });
+    if (!response.ok) throw new Error("Server replied " + response.status);
+    const result = await response.json();
+    say(result.ok, result.message);
+    await refresh();
+    return result.ok;
+  } catch (error) {
+    say(false, "Could not reach the server. " + error.message);
+    return false;
+  }
+}
+
+const failed = error => say(false, "Could not reach the server. " + error.message);
+
+$("desk").onsubmit = event => {
+  event.preventDefault();
+  const action = (event.submitter && event.submitter.dataset.action) || "reserve";
+  act(action, new FormData($("desk")));
+};
+$("add").onsubmit = async event => {
+  event.preventDefault();
+  if (await act("add", new FormData($("add")))) $("add").reset();
+};
+$("undo").onclick = () => act("undo", {});
+$("find").onsubmit = async event => {
+  event.preventDefault();
+  const form = $("find");
+  const byTitle = (event.submitter && event.submitter.value === "title") || !form.code.value;
+  try {
+    if (byTitle) {
+      const list = await (await get("/api/search?q=" + encodeURIComponent(form.q.value))).json();
+      showBooks(list);
+      $("findNote").textContent = list.length + " match(es). Title search checks every book: O(n).";
+    } else {
+      const found = await (await get("/api/find?code=" + encodeURIComponent(form.code.value))).json();
+      showBooks(found.book ? [found.book] : []);
+      $("findNote").textContent = "BST examined " + found.visited + " of " + state.books.length +
+        " books, tree height " + state.treeHeight + ".";
+    }
+  } catch (error) { failed(error); }
+};
+$("showAll").onclick = () => { $("find").reset(); $("findNote").textContent = ""; refresh().catch(failed); };
+$("bench").onclick = async () => {
+  $("bench").disabled = true;
+  $("benchOut").textContent = "Running...";
+  try { $("benchOut").textContent = await (await get("/api/benchmark")).text(); }
+  catch (error) { failed(error); $("benchOut").textContent = ""; }
+  $("bench").disabled = false;
+};
+refresh().catch(failed);
+</script>
+</body>
+</html>
